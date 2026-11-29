@@ -4638,8 +4638,20 @@ void main() async {
       lengthType: CborLengthType.definite,
     );
 
+    // Byron addresses do not carry the network in their header, so an output to one binds nothing
+    final byronOutput = CardanoTransactionOutput.postAlonzo(
+      address: Address.fromBase58OrBech32("Ae2tdPwUPEZMprtyWNF9W49RN2BkWyHMaXtrBRyiVcZHoBe3XgNdfXZBpYS"),
+      value: Value.v0(lovelace: BigInt.from(1000000).toCborInt()),
+      outDatum: null,
+      scriptRef: null,
+      lengthType: CborLengthType.definite,
+    );
+
     final throwsNotBound = throwsA(
       isA<Object>().having((e) => e.toString(), "message", contains("is not bound to the wallet network [testnet]")),
+    );
+    final throwsNotBoundToMainnet = throwsA(
+      isA<Object>().having((e) => e.toString(), "message", contains("is not bound to the wallet network [mainnet]")),
     );
 
     test("refuses an output on another network", () async {
@@ -4682,9 +4694,58 @@ void main() async {
       await expectLater(wallet.signTransaction(tx: tx, witnessBech32Addresses: {}), throwsNotBound);
     });
 
-    test("refuses inputs with no network id, output or withdrawal", () async {
+    test("testnet wallet refuses inputs with no network id, output or withdrawal", () async {
       final tx = txRequestingPaymentKey(inputs: [otherNetworkInput], outputs: [], withdrawals: null, networkId: null);
       await expectLater(wallet.signTransaction(tx: tx, witnessBech32Addresses: {}), throwsNotBound);
+    });
+
+    // The signature could be valid on mainnet, where the testnet wallet's summary does not see the spent UTxOs
+    test("testnet wallet refuses inputs with only Byron outputs and no network id", () async {
+      final tx = txRequestingPaymentKey(
+        inputs: [otherNetworkInput],
+        outputs: [byronOutput],
+        withdrawals: null,
+        networkId: null,
+      );
+      await expectLater(wallet.signTransaction(tx: tx, witnessBech32Addresses: {}), throwsNotBound);
+    });
+
+    // A whole-balance send to a Byron address: no network id and no change output. At worst replayable on a testnet
+    test("mainnet wallet signs inputs with only Byron outputs and no network id", () async {
+      final tx = txRequestingPaymentKey(
+        inputs: [otherNetworkInput],
+        outputs: [byronOutput],
+        withdrawals: null,
+        networkId: null,
+      );
+      final signature = await mainnetWallet.signTransaction(tx: tx, witnessBech32Addresses: {});
+      expect(signature.vkeyWitnesses, hasLength(1));
+    });
+
+    test("mainnet wallet signs inputs with no network id, output or withdrawal", () async {
+      final tx = txRequestingPaymentKey(inputs: [otherNetworkInput], outputs: [], withdrawals: null, networkId: null);
+      final signature = await mainnetWallet.signTransaction(tx: tx, witnessBech32Addresses: {});
+      expect(signature.vkeyWitnesses, hasLength(1));
+    });
+
+    test("mainnet wallet refuses a Byron output with a testnet output", () async {
+      final tx = txRequestingPaymentKey(
+        inputs: [otherNetworkInput],
+        outputs: [byronOutput, outputTo(wallet.firstAddress)],
+        withdrawals: null,
+        networkId: null,
+      );
+      await expectLater(mainnetWallet.signTransaction(tx: tx, witnessBech32Addresses: {}), throwsNotBoundToMainnet);
+    });
+
+    test("mainnet wallet refuses a Byron output with a testnet body network id", () async {
+      final tx = txRequestingPaymentKey(
+        inputs: [otherNetworkInput],
+        outputs: [byronOutput],
+        withdrawals: null,
+        networkId: NetworkId.testnet,
+      );
+      await expectLater(mainnetWallet.signTransaction(tx: tx, witnessBech32Addresses: {}), throwsNotBoundToMainnet);
     });
 
     test("signs a transaction bound to the wallet network", () async {
