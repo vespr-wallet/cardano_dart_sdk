@@ -1,3 +1,12 @@
+## 6.0.1
+
+Web workers built with Flutter 3.50.1 | Dart 3.14.0, Squadron 7.4.5, cbor 6.5.3 and cardano_dart_types 4.0.1
+
+### Fix
+
+- A mainnet wallet signs a transaction that nothing binds to a network: inputs, but no body network id, Shelley output or withdrawal. Sending the whole balance to a Byron address builds one (no change output, and Byron addresses do not carry the network), and since 5.3.0 `prepareTxsForSigning` and transaction signing refused it with `TransactionNotBoundToWalletNetworkException`. Its signature could be replayed on a testnet, which is accepted. A testnet wallet still refuses it, since the signature could spend the user's mainnet UTxOs while the testnet summary shows nothing leaving. A transaction bound to another network than the wallet's is still refused on both
+- The web workers are rebuilt with this fix
+
 ## 6.0.0
 
 Web workers built with Flutter 3.50.1 | Dart 3.14.0, Squadron 7.4.5, cbor 6.5.3 and cardano_dart_types 4.0.1

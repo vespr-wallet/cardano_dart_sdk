@@ -1584,6 +1584,38 @@ void main() async {
         ),
       );
     });
+
+    // A whole-balance send to a Byron address: no network id, no change output, so nothing binds it to a network
+    test("prepares a transaction with only a Byron output and no network id", () async {
+      final tx = cardanoTx(
+        body: txBody(
+          inputs: CardanoTransactionInputs(data: [walletUtxos[0].identifier], cborTags: const []),
+          outputs: [
+            CardanoTransactionOutput.postAlonzo(
+              address: Address.fromBase58OrBech32("Ae2tdPwUPEZMprtyWNF9W49RN2BkWyHMaXtrBRyiVcZHoBe3XgNdfXZBpYS"),
+              value: Value.v0(lovelace: BigInt.from(142).toCborInt()),
+              outDatum: null,
+              scriptRef: null,
+              lengthType: CborLengthType.definite,
+            ),
+          ],
+        ),
+      );
+      expect(tx.body.networkId, isNull);
+
+      final bundle = await SigningUtils.prepareTxsForSigning(
+        txs: [tx],
+        walletUtxos: walletUtxos,
+        walletReceiveAddressBech32: wallet.firstAddress.bech32Encoded,
+        drepCredential: wallet.drepId.value.credentialsHex,
+        constitutionalCommitteeColdCredential: wallet.constitutionalCommiteeCold.value.hexCredential,
+        constitutionalCommitteeHotCredential: wallet.constitutionalCommiteeHot.value.hexCredential,
+        networkId: wallet.networkId,
+      );
+
+      expect(bundle.txsData, hasLength(1));
+      expect(bundle.txsData.single.signingAddressesRequired, isNotEmpty);
+    });
   });
 }
 

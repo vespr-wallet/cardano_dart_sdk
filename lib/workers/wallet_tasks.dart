@@ -558,12 +558,18 @@ List<String> _credsFromNativeScripts(List<NativeScript> scripts) {
   return d.flattened.toList();
 }
 
-/// Throws [TransactionNotBoundToWalletNetworkException] unless [tx] is invalid on every network but [walletNetwork].
+/// Throws [TransactionNotBoundToWalletNetworkException] if [tx] could be valid on mainnet while the wallet is not, or
+/// is bound to a network other than [walletNetwork].
 ///
 /// The ledger rejects a transaction whose body network id, any output address or any withdrawal reward address is for
 /// another network, so one of them on the wallet network binds it there, and any of them on another network is
-/// refused. A transaction with inputs but none of them could be submitted on any network and is refused too. One
-/// without inputs spends nothing, and the ledger rejects it anyway (InputSetEmptyUTxO).
+/// refused.
+///
+/// A transaction with inputs but none of them (no network id, only Byron outputs, no withdrawal) could be submitted on
+/// any network. A mainnet wallet signs it: such bodies are built for whole-balance sends to Byron addresses, and its
+/// signature can at worst be replayed on a testnet, where funds are worthless. A testnet wallet refuses it: its
+/// UTxO set does not hold the user's mainnet UTxOs, so the summary would show nothing leaving while the signature
+/// spends them on mainnet. One without inputs spends nothing, and the ledger rejects it anyway (InputSetEmptyUTxO).
 void _requireBoundToNetwork({required CardanoTransaction tx, required NetworkId walletNetwork}) {
   final body = tx.body;
   final txNetworks = {
@@ -576,7 +582,11 @@ void _requireBoundToNetwork({required CardanoTransaction tx, required NetworkId 
     ...?body.withdrawals?.map((e) => CardanoAddress.getNetworkId(e.stakeAddressBech32.bech32Decode())),
   };
   final hasOtherNetwork = {walletNetwork, ...txNetworks}.length > 1;
-  final hasUnboundInputs = body.inputs.data.isNotEmpty && txNetworks.isEmpty;
+  final unboundAllowed = switch (walletNetwork) {
+    NetworkId.mainnet => true,
+    NetworkId.testnet => false,
+  };
+  final hasUnboundInputs = !unboundAllowed && body.inputs.data.isNotEmpty && txNetworks.isEmpty;
   if (hasOtherNetwork || hasUnboundInputs) {
     throw TransactionNotBoundToWalletNetworkException(
       txHash: body.blake2bHash256Hex(),
@@ -592,8 +602,8 @@ void _requireBoundToNetwork({required CardanoTransaction tx, required NetworkId 
 /// Wallet keys are the same on every network, and the signer also signs with keys the transaction asks for (required
 /// signers, native scripts, certificates, votes, withdrawals). A requester could hand a testnet wallet a body that
 /// spends the user's mainnet UTxOs: they are not among the wallet's testnet UTxOs, so the summary shows nothing leaving
-/// the wallet, yet the witness is valid on mainnet. A transaction with inputs but no network id, Shelley output or
-/// withdrawal is refused too: on another network its inputs could fund deposits refunded to the requester.
+/// the wallet, yet the witness is valid on mainnet. A testnet wallet also refuses a transaction with inputs but no
+/// network id, Shelley output or withdrawal, since it could be valid on mainnet. A mainnet wallet signs that one.
 class TransactionNotBoundToWalletNetworkException extends Error {
   /// Hex of the blake2b-256 hash of the transaction body.
   final String txHash;
