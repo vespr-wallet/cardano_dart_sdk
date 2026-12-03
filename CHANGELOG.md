@@ -1,3 +1,16 @@
+## 6.0.2
+
+Web workers built with Flutter 3.50.1 | Dart 3.14.0, Squadron 7.4.5, cbor 6.5.4 and cardano_dart_types 4.0.1
+
+### Fix
+
+- cbor ^6.5.4 (was ^6.5.3). 6.5.4 (shamblett/cbor#95) gives an indefinite-length (chunked) byte string the hash and equality of its bytes, as a definite-length one already had. Before, a map key written once as `h'…'` and once as chunks of the same bytes, or twice as chunks, decoded as two keys, so cardano_dart_types 4.0.1's duplicate key check on the transaction body missed it, while the ledger reads one key. Parsing now refuses such a body with `TransactionBodyDuplicateKeyException`, in Dart and in the web workers
+- The web workers are rebuilt with cbor 6.5.4
+
+### Change
+
+- Dependencies: dev tooling lockfile refresh (coverage 1.16.2, built_value 8.13.1 with built_collection 6.0.0, cli_util 0.6.1), not part of the package
+
 ## 6.0.1
 
 Web workers built with Flutter 3.50.1 | Dart 3.14.0, Squadron 7.4.5, cbor 6.5.3 and cardano_dart_types 4.0.1
