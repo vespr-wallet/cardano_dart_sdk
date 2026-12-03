@@ -117,10 +117,10 @@ packages:
     dependency: "direct main"
     description:
       name: cardano_dart_types
-      sha256: "3f65fd65998a74eb58f3438692aa54e25de38f46d1f85ac98c4083ed3ed64972"
+      sha256: "4f3e473ca46a51580326cf0c25bc97d32962b9acb6c0fd414d514cc632e73610"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.1"
+    version: "4.0.2"
   cbor:
     dependency: "direct main"
     description:
