@@ -1,3 +1,12 @@
+## 6.0.3
+
+Web workers built with Flutter 3.50.1 | Dart 3.14.0, Squadron 7.4.5, cbor 6.5.4 and cardano_dart_types 4.0.2
+
+### Change
+
+- cardano_dart_types 4.0.2 (was 4.0.1). 4.0.2 requires cbor ^6.5.4 itself, the version whose byte string equality lets its duplicate key check on the transaction body catch a map key written once as `h'…'` and once as chunks of the same bytes. This SDK has required cbor ^6.5.4 since 6.0.2, so parsing and signing behave as in 6.0.2; the pinned cardano_dart_types now states that requirement too
+- The web workers are rebuilt with cardano_dart_types 4.0.2; the build output is byte-identical to 6.0.2's, since 4.0.2 changes no library code
+
 ## 6.0.2
 
 Web workers built with Flutter 3.50.1 | Dart 3.14.0, Squadron 7.4.5, cbor 6.5.4 and cardano_dart_types 4.0.1
