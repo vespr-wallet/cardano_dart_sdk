@@ -67,6 +67,22 @@ void main() async {
         throwsA(isA<TransactionBodyUnknownKeyException>().having((e) => e.keys, "keys", equals([23]))),
       );
     });
+    test("refuses a transaction body with a duplicate key written as a chunked byte string", () {
+      // The ashiyapool transaction with withdrawals (5) added after the auxiliary data hash: the same reward address
+      // twice, once as a plain byte string and once as an indefinite-length one in two chunks (`5f 41 e1 58 1c ... ff`).
+      // The ledger reads both as the same key. cbor 6.5.3 hashed the chunked string by its chunk lists, so decoding
+      // kept two withdrawals and the duplicate went unnoticed; since cbor 6.5.4 (shamblett/cbor#95) they are one key.
+      const stakeKeyHash = "2d5854ccbc49b6bdedc774f70bfa2180e636ca289766ca91252df0df";
+      const withdrawals =
+          "05a2581de1${stakeKeyHash}00"
+          "5f41e1581c${stakeKeyHash}ff00";
+      final txCbor = ashiyapoolTxCbor.replaceFirst("84a5", "84a6").replaceFirst("e237a0f5", "e237${withdrawals}a0f5");
+
+      expect(
+        () => CardanoTransaction.deserializeFromHex(txCbor),
+        throwsA(isA<TransactionBodyDuplicateKeyException>()),
+      );
+    });
   });
 
   const mnemonic =
