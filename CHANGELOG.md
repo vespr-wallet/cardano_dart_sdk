@@ -1,3 +1,10 @@
+## Unreleased
+
+### Change
+
+- Tooling: Flutter 3.50.2 / Dart 3.14.2 for development and CI. `make build` with Dart 3.14.2 produces the same web workers: the wasm, mjs and loader are byte-identical, and the dart2js worker differs only in its header comment (`compiler version: 3.14.2.`), so the shipped workers behave as in 6.0.3
+- Dependencies: dev tooling lockfile refresh (cli_util 0.6.2), not part of the package
+
 ## 6.0.3
 
 Web workers built with Flutter 3.50.1 | Dart 3.14.0, Squadron 7.4.5, cbor 6.5.4 and cardano_dart_types 4.0.2
