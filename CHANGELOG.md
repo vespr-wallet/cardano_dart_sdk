@@ -4,6 +4,7 @@
 
 - Tooling: Flutter 3.50.2 / Dart 3.14.2 for development and CI. `make build` with Dart 3.14.2 produces the same web workers: the wasm, mjs and loader are byte-identical, and the dart2js worker differs only in its header comment (`compiler version: 3.14.2.`), so the shipped workers behave as in 6.0.3
 - Dependencies: dev tooling lockfile refresh (cli_util 0.6.2), not part of the package
+- Dependencies: dev tooling refresh, test ^1.34.0 (was ^1.33.0; lockfile test_api 0.7.16, test_core 0.6.22, shelf_packages_handler 3.0.3, shelf_static 1.2.1, node_preamble dropped), not part of the package. `make build` produces byte-identical web workers
 
 ## 6.0.3
 
