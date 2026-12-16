@@ -1,10 +1,17 @@
-## Unreleased
+## 6.0.4
+
+Web workers built with Flutter 3.50.3 | Dart 3.14.3, Squadron 7.4.5, cbor 6.5.5 and cardano_dart_types 4.0.2
+
+### Fix
+
+- cbor ^6.5.5 (was ^6.5.4). 6.5.5 (shamblett/cbor#96) makes the decoder throw `CborMalformedException` ("Unexpected end of input", a `FormatException`) when the input ends inside an item. Before, CBOR whose first item was complete but whose remaining bytes were a cut-off item decoded as the first item alone, with the cut-off rest dropped silently. Input that decoded before decodes the same; equality and hashing are unchanged, so cardano_dart_types' duplicate key check on the transaction body behaves as before
+- The web workers are rebuilt with cbor 6.5.5 and Dart 3.14.3
 
 ### Change
 
-- Tooling: Flutter 3.50.2 / Dart 3.14.2 for development and CI. `make build` with Dart 3.14.2 produces the same web workers: the wasm, mjs and loader are byte-identical, and the dart2js worker differs only in its header comment (`compiler version: 3.14.2.`), so the shipped workers behave as in 6.0.3
-- Dependencies: dev tooling lockfile refresh (cli_util 0.6.2), not part of the package
-- Dependencies: dev tooling refresh, test ^1.34.0 (was ^1.33.0; lockfile test_api 0.7.16, test_core 0.6.22, shelf_packages_handler 3.0.3, shelf_static 1.2.1, node_preamble dropped), not part of the package. `make build` produces byte-identical web workers
+- Tooling: Flutter 3.50.3 / Dart 3.14.3 for development and CI
+- Dependencies: dev tooling lockfile refresh (cli_util 0.6.2, http_parser 4.1.3), not part of the package
+- Dependencies: dev tooling refresh, test ^1.34.0 (was ^1.33.0; lockfile test_api 0.7.16, test_core 0.6.22, shelf_packages_handler 3.0.3, shelf_static 1.2.1, node_preamble dropped), not part of the package
 - Tests: browser runs (`dart test -P js`, `-P wasm`, `-p chrome`) pass again and run in CI. A test-only HTML template serves the worker assets at the path the worker pool expects, and the signing tests compare serialized witness sets instead of CBOR length/tag details. No library change
 
 ## 6.0.3
