@@ -1,3 +1,11 @@
+# Browser runs serve the worker assets through this template (see the file).
+custom_html_template_path: test/browser_test_template.html.tpl
+
+# dart2js key derivation is slow: a few signing tests need ~30-35 s in Chrome.
+on_platform:
+  chrome:
+    timeout: 4x
+
 presets:
   # to include integration tests run: dart test -P itest
   itest:

@@ -386,7 +386,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("native script pub key includes receive address creds", () async {
@@ -515,7 +515,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: {});
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("native script pub key includes staking creds", () async {
@@ -644,7 +644,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: {});
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("required signers includes full staking address (incl network and type)", () async {
@@ -897,7 +897,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("register staking key - different stake credentials", () async {
@@ -1054,7 +1054,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("register staking key - using walet stake credentials", () async {
@@ -1313,7 +1313,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("deregister staking key", () async {
@@ -1572,7 +1572,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("delegate to pool", () async {
@@ -1832,7 +1832,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("withdraw rewards", () async {
@@ -2082,7 +2082,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("register staking key and delegate to pool", () async {
@@ -2348,7 +2348,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
   });
 
@@ -2706,7 +2706,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
     test("first receive address", () async {
       final expected = witnessSet(
@@ -2851,7 +2851,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("first receive address as enterprise", () async {
@@ -2995,7 +2995,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("first change address", () async {
@@ -3141,7 +3141,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("first receive and change address", () async {
@@ -3386,7 +3386,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("mixed receive and change address", () async {
@@ -3721,7 +3721,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("with legacy byron addresses", () async {
@@ -3956,7 +3956,7 @@ void main() async {
 
       final signature = await mainnetWallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("with complex body - don't overwrite body metadata hash", () async {
@@ -4235,7 +4235,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
 
     test("with complex body - override metadata hash", () async {
@@ -4594,7 +4594,7 @@ void main() async {
 
       final signature = await wallet.signTransaction(tx: tx, witnessBech32Addresses: witnessBech32Addresses);
 
-      expect(signature, expected);
+      expect(signature.serializeHexString(), expected.serializeHexString());
     });
   });
 
