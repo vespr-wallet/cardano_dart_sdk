@@ -39,8 +39,8 @@ jobs:
       - name: Run tests (VM)
         run: dart test
 
-      # - name: Run tests (JS/dart2js)
-      #   run: dart test -P js
+      - name: Run tests (JS/dart2js)
+        run: dart test -P js
 
-      # - name: Run tests (WASM/dart2wasm)
-      #   run: dart test -P wasm
+      - name: Run tests (WASM/dart2wasm)
+        run: dart test -P wasm
