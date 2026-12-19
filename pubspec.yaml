@@ -30,12 +30,7 @@ dev_dependencies:
   # dependency_validator: ^4.0.0
   #  mockito: ^5.4.2
 
-# TODO: drop once cardano_dart_types 4.1.0 is on pub.dev (vespr-wallet/cardano_dart_types#25); do not merge before
-dependency_overrides:
-  cardano_dart_types:
-    git:
-      url: https://github.com/vespr-wallet/cardano_dart_types.git
-      ref: 617b7e599d8351c7aa8d5a6228eaba8f3e15f4a0
+# dependency_overrides:
 #   cardano_dart_types:
 #     path: ../cardano_dart_types
 
