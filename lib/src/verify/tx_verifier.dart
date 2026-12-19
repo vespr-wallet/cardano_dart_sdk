@@ -192,30 +192,36 @@ abstract final class TxVerifier {
 
     // Outputs: each payment takes its own output, every other output must be the wallet's.
     final outputs = tx.body.outputs;
-    final unmatchedOutputs = List.generate(outputs.length, (index) => index);
-    final unpaidPayments = List.generate(intent.payments.length, (index) => index);
-    // Exact-lovelace matches first, so a payment below min-ADA (which accepts a range) can't take an output another
-    // payment needs exactly. Range payments to the same address and tokens are interchangeable, so two passes are
-    // enough: no general matching.
-    for (final exactOnly in [true, false]) {
-      for (final paymentIndex in List.of(unpaidPayments)) {
-        final payment = intent.payments[paymentIndex];
-        final outputIndex = unmatchedOutputs.firstWhereOrNull(
-          (index) =>
-              (!exactOnly || effects.outputs[index].value.lovelace.toBigInt() == payment.lovelace) &&
-              _pays(effect: effects.outputs[index], output: outputs[index], payment: payment, limits: limits),
-        );
-        if (outputIndex != null) {
-          unmatchedOutputs.remove(outputIndex);
-          unpaidPayments.remove(paymentIndex);
+    // Which outputs could pay each payment. Whether one can depends on the output (its min-ADA comes from its own
+    // encoding), so a greedy pick can take the only output another payment fits: assign by augmenting paths (Kuhn),
+    // which pays every payment whenever some one-to-one assignment does, in any output order.
+    final candidates = [
+      for (final payment in intent.payments)
+        [
+          for (final (index, output) in outputs.indexed)
+            if (_pays(effect: effects.outputs[index], output: output, payment: payment, limits: limits)) index,
+        ],
+    ];
+    final paymentOfOutput = List<int?>.filled(outputs.length, null);
+    bool assign(int paymentIndex, Set<int> visited) {
+      for (final outputIndex in candidates[paymentIndex]) {
+        if (!visited.add(outputIndex)) continue;
+        final holder = paymentOfOutput[outputIndex];
+        if (holder == null || assign(holder, visited)) {
+          paymentOfOutput[outputIndex] = paymentIndex;
+          return true;
         }
       }
+      return false;
     }
-    for (final paymentIndex in unpaidPayments) {
-      add(TxViolationKind.paymentNotPaid, index: paymentIndex);
+
+    for (var paymentIndex = 0; paymentIndex < candidates.length; paymentIndex++) {
+      if (!assign(paymentIndex, {})) {
+        add(TxViolationKind.paymentNotPaid, index: paymentIndex);
+      }
     }
-    for (final index in unmatchedOutputs) {
-      if (!wallet.isOwnOutput(effects.outputs[index])) {
+    for (final (index, payment) in paymentOfOutput.indexed) {
+      if (payment == null && !wallet.isOwnOutput(effects.outputs[index])) {
         add(TxViolationKind.outputNotOwn, index: index);
       }
     }
