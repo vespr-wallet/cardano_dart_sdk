@@ -439,13 +439,17 @@ void main() {
           ),
         ),
       );
-      expect(
+      expectRefused(
         verify(withCollateralReturn(datum: OutputDatum.hash(filled(32, 0xee)), scriptRef: null), intent()),
-        isA<TxRefused>(),
+        [
+          v(TxViolationKind.collateralReturnDatumOrScriptRef),
+        ],
       );
-      expect(
+      expectRefused(
         verify(withCollateralReturn(datum: null, scriptRef: Uint8List.fromList([0x82, 0x00, 0x41, 0x00])), intent()),
-        isA<TxRefused>(),
+        [
+          v(TxViolationKind.collateralReturnDatumOrScriptRef),
+        ],
       );
     });
   });

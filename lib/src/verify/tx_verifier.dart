@@ -84,6 +84,9 @@ enum TxViolationKind {
   /// An output carries a datum or a reference script.
   outputDatumOrScriptRef("output_datum_or_script_ref"),
   collateralReturnNotOwn("collateral_return_not_own"),
+
+  /// The collateral return carries a datum or a reference script.
+  collateralReturnDatumOrScriptRef("collateral_return_datum_or_script_ref"),
   feeOverLimit("fee_over_limit"),
   ttlMissing("ttl_missing"),
   ttlTooFar("ttl_too_far"),
@@ -233,6 +236,9 @@ abstract final class TxVerifier {
     final collateralReturn = effects.collateralReturn;
     if (collateralReturn != null && !wallet.isOwnOutput(collateralReturn)) {
       add(TxViolationKind.collateralReturnNotOwn);
+    }
+    if (collateralReturn != null && (collateralReturn.hasDatum || collateralReturn.hasScriptRef)) {
+      add(TxViolationKind.collateralReturnDatumOrScriptRef);
     }
 
     if (effects.fee > BigInt.from(limits.maxFeeLovelace)) {
