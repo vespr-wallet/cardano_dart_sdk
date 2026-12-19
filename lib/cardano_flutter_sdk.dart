@@ -11,3 +11,7 @@ export "src/models/cardano_signer.dart";
 // PUBLIC API UTILS
 export "src/utils/blake2b.dart";
 export "src/utils/signing_utils.dart";
+
+// TRANSACTION VERIFICATION
+export "src/verify/tx_intent.dart";
+export "src/verify/tx_verifier.dart";
