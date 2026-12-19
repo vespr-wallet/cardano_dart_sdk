@@ -426,6 +426,28 @@ void main() {
         [v(TxViolationKind.collateralReturnNotOwn)],
       );
     });
+
+    test("a collateral return carries no datum and no reference script", () {
+      CardanoTransaction withCollateralReturn({required OutputDatum? datum, required Uint8List? scriptRef}) => withBody(
+        (body) => body.copyWith(
+          collateralReturn: CardanoTransactionOutput.postAlonzo(
+            address: addressOf(receiveAddress),
+            value: lovelace(5000000),
+            outDatum: datum,
+            scriptRef: scriptRef,
+            lengthType: CborLengthType.definite,
+          ),
+        ),
+      );
+      expect(
+        verify(withCollateralReturn(datum: OutputDatum.hash(filled(32, 0xee)), scriptRef: null), intent()),
+        isA<TxRefused>(),
+      );
+      expect(
+        verify(withCollateralReturn(datum: null, scriptRef: Uint8List.fromList([0x82, 0x00, 0x41, 0x00])), intent()),
+        isA<TxRefused>(),
+      );
+    });
   });
 
   group("fee", () {
