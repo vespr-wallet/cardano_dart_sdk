@@ -351,6 +351,21 @@ void main() {
       expectVerified(verify(tx, intent(payments: [paying(1000000), paying(2000000)])));
     });
 
+    test("matching doesn't depend on output order when outputs differ in encoding (min-ADA)", () {
+      TxIntentPayment paying(int lovelace) => TxIntentPayment(
+        address: recipient,
+        lovelace: BigInt.from(lovelace),
+        tokens: {tokenUnit: BigInt.from(1000)},
+      );
+      // 1,035,000 is below the map output's min-ADA (1,038,710) but not the legacy output's (1,030,090), so only the
+      // map output pays it; 1,000,000 is below both, so the legacy output must be left for it
+      final mapOutput = output(addressOf(recipient), tokens(2000000, 1000));
+      final legacy = legacyOutput(addressOf(recipient), tokens(1030090, 1000));
+      final payments = intent(payments: [paying(1000000), paying(1035000)]);
+      expectVerified(verify(withOutputs([mapOutput, legacy, control.body.outputs.last]), payments));
+      expectVerified(verify(withOutputs([legacy, mapOutput, control.body.outputs.last]), payments));
+    });
+
     test("the exact tokens are paid, and the unit is matched case-insensitively", () {
       final tx = withOutputs([legacyOutput(addressOf(recipient), tokens(1030090, 1000)), control.body.outputs.last]);
       TxIntentPayment paying(Map<String, BigInt> tokens) =>
