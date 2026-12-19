@@ -337,6 +337,20 @@ void main() {
       expectVerified(verify(mapMinAda, intent(payments: [payment])));
     });
 
+    test("a below-min-ADA payment doesn't take the output of an exact payment to the same address and tokens", () {
+      TxIntentPayment paying(int lovelace) => TxIntentPayment(
+        address: recipient,
+        lovelace: BigInt.from(lovelace),
+        tokens: {tokenUnit: BigInt.from(1000)},
+      );
+      final tx = withOutputs([
+        legacyOutput(addressOf(recipient), tokens(2000000, 1000)),
+        legacyOutput(addressOf(recipient), tokens(1030090, 1000)),
+        control.body.outputs.last,
+      ]);
+      expectVerified(verify(tx, intent(payments: [paying(1000000), paying(2000000)])));
+    });
+
     test("the exact tokens are paid, and the unit is matched case-insensitively", () {
       final tx = withOutputs([legacyOutput(addressOf(recipient), tokens(1030090, 1000)), control.body.outputs.last]);
       TxIntentPayment paying(Map<String, BigInt> tokens) =>
