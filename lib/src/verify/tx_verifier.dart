@@ -193,15 +193,26 @@ abstract final class TxVerifier {
     // Outputs: each payment takes its own output, every other output must be the wallet's.
     final outputs = tx.body.outputs;
     final unmatchedOutputs = List.generate(outputs.length, (index) => index);
-    for (final (paymentIndex, payment) in intent.payments.indexed) {
-      final outputIndex = unmatchedOutputs.firstWhereOrNull(
-        (index) => _pays(effect: effects.outputs[index], output: outputs[index], payment: payment, limits: limits),
-      );
-      if (outputIndex == null) {
-        add(TxViolationKind.paymentNotPaid, index: paymentIndex);
-      } else {
-        unmatchedOutputs.remove(outputIndex);
+    final unpaidPayments = List.generate(intent.payments.length, (index) => index);
+    // Exact-lovelace matches first, so a payment below min-ADA (which accepts a range) can't take an output another
+    // payment needs exactly. Range payments to the same address and tokens are interchangeable, so two passes are
+    // enough: no general matching.
+    for (final exactOnly in [true, false]) {
+      for (final paymentIndex in List.of(unpaidPayments)) {
+        final payment = intent.payments[paymentIndex];
+        final outputIndex = unmatchedOutputs.firstWhereOrNull(
+          (index) =>
+              (!exactOnly || effects.outputs[index].value.lovelace.toBigInt() == payment.lovelace) &&
+              _pays(effect: effects.outputs[index], output: outputs[index], payment: payment, limits: limits),
+        );
+        if (outputIndex != null) {
+          unmatchedOutputs.remove(outputIndex);
+          unpaidPayments.remove(paymentIndex);
+        }
       }
+    }
+    for (final paymentIndex in unpaidPayments) {
+      add(TxViolationKind.paymentNotPaid, index: paymentIndex);
     }
     for (final index in unmatchedOutputs) {
       if (!wallet.isOwnOutput(effects.outputs[index])) {
