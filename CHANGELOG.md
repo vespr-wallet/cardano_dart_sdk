@@ -1,3 +1,9 @@
+## Unreleased
+
+### Change
+
+- Dependencies: dev tooling lockfile refresh (analyzer 14.8.0, _fe_analyzer_shared 112.0.0), not part of the package. `make build` produces byte-identical web workers
+
 ## 6.1.0
 
 Web workers built with Flutter 3.50.3 | Dart 3.14.3, Squadron 7.4.5, cbor 6.5.5 and cardano_dart_types 4.1.0
