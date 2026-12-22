@@ -1,8 +1,11 @@
-## Unreleased
+## 6.1.1
+
+Web workers built with Flutter 3.50.4 | Dart 3.14.4, Squadron 7.4.5, cbor 6.5.5 and cardano_dart_types 4.1.1
 
 ### Change
 
-- Tooling: Flutter 3.50.4 / Dart 3.14.4 for development and CI. `make build` with Dart 3.14.4 produces the same web workers: the wasm, mjs and loader are byte-identical, and the dart2js worker differs only in its header comment (`compiler version: 3.14.4.`), so the shipped workers behave as in 6.1.0
+- cardano_dart_types 4.1.1 (was 4.1.0): invalid hex or bech32 input throws a `FormatException` with a short, fixed message. The web workers are rebuilt with it
+- Tooling: Flutter 3.50.4 / Dart 3.14.4 for development and CI. `make build` with Dart 3.14.4 produces the same web workers: the wasm, mjs and loader are byte-identical, and the dart2js worker differs only in its header comment (`compiler version: 3.14.4.`), so the toolchain alone doesn't change how they behave
 - Dependencies: dev tooling lockfile refresh (analyzer 14.8.0, _fe_analyzer_shared 112.0.0), not part of the package. `make build` produces byte-identical web workers
 
 ## 6.1.0
