@@ -1,3 +1,17 @@
+## 6.1.2
+
+Web workers built with Flutter 3.50.4 | Dart 3.14.4, Squadron 7.4.5, cbor 6.5.7 and cardano_dart_types 4.1.1
+
+### Fix
+
+- cbor ^6.5.7 (was ^6.5.5). The decoder now throws `CborMalformedException` (a `FormatException`) for two kinds of malformed CBOR it used to accept while dropping the tag: a tag followed by a break instead of a data item (shamblett/cbor#99), and a tagged chunk inside an indefinite-length byte or text string. `CborMalformedException` also reports the position again: `offset` is set and the message reads "Malformed CBOR at <offset>: ..." (shamblett/cbor#98). Well-formed CBOR decodes and encodes the same; equality and hashing are unchanged
+- The web workers are rebuilt with cbor 6.5.7
+
+### Change
+
+- Note on 6.1.1: since cardano_dart_types 4.1.1, an invalid bech32 address throws a `FormatException` that names the kind of error in its message, where it used to throw a different exception per kind of error (`InvalidChecksum`, `MixedCase`, `TooShortHrp` and so on, none of them a `FormatException`)
+- Dependencies: dev tooling, build_runner ^2.17.2 (was ^2.17.1), not part of the package. On its own it produces byte-identical web workers
+
 ## 6.1.1
 
 Web workers built with Flutter 3.50.4 | Dart 3.14.4, Squadron 7.4.5, cbor 6.5.5 and cardano_dart_types 4.1.1
