@@ -18,7 +18,7 @@ dependencies:
   fast_base58: ^0.2.2 # to/from base58 string conversion (used for byron addresses)
   hex: ^0.2.0 # to/from hex string conversion
   meta: ^1.0.0 # keep min version low for compatibility with older flutter versions
-  pinenacl: ^0.6.0 # for cryptographic signatures and hashing
+  pinenacl: ">=0.6.0 <0.8.0" # for cryptographic signatures and hashing
   squadron: ^7.4.4 # to use squadron for parallel processing
   # dartz: ^0.10.1 # to return Either<success, error>
 

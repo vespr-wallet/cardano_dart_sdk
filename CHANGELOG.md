@@ -1,3 +1,9 @@
+## Unreleased
+
+### Change
+
+- Dependencies: allows pinenacl 0.7 (`>=0.6.0 <0.8.0`, was `^0.6.0`). It resolves only once a bip32_ed25519 release allows it too; until then pinenacl stays on 0.6.0. `pubspec.lock` is unchanged and `make build` produces byte-identical web workers
+
 ## 6.1.2
 
 Web workers built with Flutter 3.50.4 | Dart 3.14.4, Squadron 7.4.5, cbor 6.5.7 and cardano_dart_types 4.1.1
