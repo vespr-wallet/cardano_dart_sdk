@@ -37,10 +37,10 @@ packages:
     dependency: "direct main"
     description:
       name: bip32_ed25519
-      sha256: "6eca0f5027602372b996d8b6da8d6d7431a5fedb04b548900149f25425357051"
+      sha256: "33ab8a28312cdd73ed6c2575d5c86f2a1b33a71849384df42c62ab18a2f096af"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.2"
+    version: "0.6.3"
   bip39_plus:
     dependency: "direct main"
     description:
@@ -381,10 +381,10 @@ packages:
     dependency: "direct main"
     description:
       name: pinenacl
-      sha256: "57e907beaacbc3c024a098910b6240758e899674de07d6949a67b52fd984cbdf"
+      sha256: "75c313c8887b91e993e055740c865a25486db38e701aef9887a752a1ea2a19af"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.0"
+    version: "0.7.0"
   pointycastle:
     dependency: transitive
     description:
